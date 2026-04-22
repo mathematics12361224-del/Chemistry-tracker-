@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chemistry Tracker</title>
+  <style>
+    :root{
+      --bg:#f6f4ff; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e5e7eb;
+      --purple:#6d28d9; --purple2:#8b5cf6; --green:#16a34a; --blue:#2563eb; --orange:#f59e0b; --red:#ef4444;
+      --shadow:0 18px 50px rgba(15,23,42,.08);
+      --radius:28px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    body{min-height:100vh}
+    .wrap{max-width:680px;margin:0 auto;padding:14px 14px 92px}
+    .hero,.panel,.card,.mini,.day,.log,.doubt{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .hero{padding:18px 18px 16px;margin-bottom:14px;background:linear-gradient(180deg,#e9ddff 0%, #f7f2ff 42%, #ffffff 100%)}
+    .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .iconbox{width:62px;height:62px;border-radius:22px;display:grid;place-items:center;background:white;border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(109,40,217,.08)}
+    h1{margin:10px 0 0;font-size:30px;line-height:1.08;letter-spacing:-.03em}
+    .sub{margin-top:6px;color:var(--muted);font-size:14px;line-height:1.5}
+    .controls,.filters,.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .controls{margin-top:14px}
+    input,select,textarea,button{font:inherit}
+    input,select,textarea{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;outline:none}
+    textarea{resize:vertical;min-height:50px}
+    .btn{border:0;border-radius:16px;padding:12px 14px;cursor:pointer;background:var(--purple);color:#fff;font-weight:800}
+    .btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+    .btn.small{padding:8px 10px;border-radius:12px;font-size:12px}
+    .btn.active{background:var(--purple);color:#fff}
+    .btn.inactive{background:#fff;color:#334155;border:1px solid var(--line)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+    .mini{padding:12px;min-height:92px;background:#fff}
+    .mini .k{font-size:12px;color:var(--muted)}
+    .mini .v{margin-top:8px;font-size:20px;font-weight:900}
+    .bar{height:12px;background:#ece9f7;border-radius:999px;overflow:hidden;margin-top:12px}
+    .bar > div{height:100%;background:linear-gradient(90deg,var(--purple),var(--purple2))}
+    .section{margin-top:12px}
+    .panel{padding:14px}
+    .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .head h2{margin:0;font-size:18px}
+    .tag{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#f8fafc;font-size:12px;font-weight:700;color:#475569;border:1px solid var(--line)}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .focus-list,.chapter-list,.log-list{display:grid;gap:10px}
+    .focus{padding:12px;border:1px solid var(--line);border-radius:20px;background:#fafafa}
+    .focus .t{font-weight:900}
+    .focus .s{margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
+    .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:10px}
+    .day{padding:10px;min-height:98px;background:#fafafa}
+    .day.today{border:1px solid #d8c7ff;background:#fff}
+    .day .d{font-size:13px;font-weight:900}
+    .day .x{margin-top:7px;color:var(--muted);font-size:12px;line-height:1.35}
+    .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+    .tabs .inner{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 12px 10px}
+    .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#94a3b8;padding:8px 0;border-radius:16px}
+    .tab.active{color:var(--purple)}
+    .tab span{font-size:11px;font-weight:700}
+    .card{padding:12px}
+    .chapter-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer}
+    .chapter-title{font-weight:900;font-size:16px;margin:0}
+    .chapter-micro{margin-top:3px;color:var(--muted);font-size:13px;line-height:1.4}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .progress-row{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .progress{height:10px;background:#edf2f7;border-radius:999px;overflow:hidden;flex:1}
+    .progress > div{height:100%;background:linear-gradient(90deg,var(--purple),#4f46e5)}
+    .stage{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .stage .btn{font-size:12px;padding:8px 10px}
+    .detail{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:none}
+    .detail.show{display:block}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .meta .tag{background:#f8fafc}
+    .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .list{display:grid;gap:10px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;font-size:13px;vertical-align:top}
+    th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    .muted{color:var(--muted)}
+    .danger{color:var(--red)}
+    .green{color:var(--green)}
+    .blue{color:var(--blue)}
+    .orange{color:var(--orange)}
+    .hr{height:1px;background:var(--line);margin:12px 0}
+    .section-title{font-size:15px;font-weight:900;margin:0 0 8px}
+    .hide{display:none}
+    @media (max-width:720px){
+      .wrap{padding:12px 12px 92px}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .split,.grid2,.grid3{grid-template-columns:1fr}
+      .calendar{grid-template-columns:1fr 1fr}
+      h1{font-size:26px}
+    }
+  </style>
+</head>
+<body>
